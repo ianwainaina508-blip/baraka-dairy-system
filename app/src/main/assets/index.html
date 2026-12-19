@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baraka Dairy Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5f2;color:#24352b}
+header{background:#176b3a;color:white;padding:20px}
+header h2{margin:0}
+header p{margin:6px 0 0}
+nav{display:flex;overflow:auto;background:#fff;position:sticky;top:0}
+nav button{border:0;background:white;padding:14px;color:#176b3a;font-weight:bold;white-space:nowrap}
+nav button.active{background:#176b3a;color:white}
+main{padding:15px}
+section{display:none}
+section.active{display:block}
+.card{background:white;padding:16px;border-radius:10px;margin-bottom:14px;box-shadow:0 2px 6px #ddd}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e4f3e9;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:22px;color:#176b3a;margin-top:6px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button.save{background:#176b3a;color:white;border:0;padding:12px 18px;border-radius:6px;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
+h3{color:#176b3a}
+small{color:#666}
+</style>
+</head>
+<body>
+<header>
+<h2>BARAKA DAIRY LLC</h2>
+<p>Dairy Management System | Kenya | KES</p>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">Dashboard</button>
+<button onclick="show('farmers',this)">Farmers</button>
+<button onclick="show('intake',this)">Milk Intake</button>
+<button onclick="show('production',this)">Production</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('expenses',this)">Expenses</button>
+<button onclick="show('stock',this)">Stock</button>
+<button onclick="show('reports',this)">Reports</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h3>Business Dashboard</h3>
+<div class="stats">
+<div class="stat">Registered Farmers<strong id="farmerCount">0</strong></div>
+<div class="stat">Milk Received (L)<strong id="milkTotal">0</strong></div>
+<div class="stat">Production (L)<strong id="productionTotal">0</strong></div>
+<div class="stat">Sales (KES)<strong id="salesTotal">0</strong></div>
+</div>
+<div class="card"><h3>Welcome</h3>Manage farmers, milk collection, production, sales, expenses and stock.</div>
+</section>
+<section id="farmers">
+<div class="card">
+<h3>Register Farmer</h3>
+<label>Farmer Name</label><input id="farmerName" placeholder="Full name">
+<label>Phone Number</label><input id="farmerPhone" placeholder="07XXXXXXXX">
+<label>Location</label><input id="farmerLocation" placeholder="Village / Town">
+<button class="save" onclick="addFarmer()">Save Farmer</button>
+</div>
+<div class="card"><h3>Farmers List</h3><div class="tablewrap"><table id="farmerTable"></table></div></div>
+</section>
+<section id="intake">
+<div class="card">
+<h3>Daily Milk Intake</h3>
+<label>Farmer</label><select id="intakeFarmer"></select>
+<label>Date</label><input type="date" id="intakeDate">
+<label>Quantity (Litres)</label><input type="number" id="intakeLitres" placeholder="Litres">
+<label>Price per litre (KES)</label><input type="number" id="intakeRate" value="50">
+<label>Milk Quality</label><select id="quality"><option>Accepted</option><option>Rejected</option><option>Pending test</option></select>
+<button class="save" onclick="addIntake()">Record Milk Intake</button>
+</div>
+<div class="card"><h3>Milk Collection Records</h3><div class="tablewrap"><table id="intakeTable"></table></div></div>
+</section>
+<section id="production">
+<div class="card">
+<h3>Production Record</h3>
+<label>Date</label><input type="date" id="prodDate">
+<label>Product</label><select id="product"><option>Fresh Milk</option><option>Yoghurt</option><option>Cheese</option><option>Animal Feeds</option></select>
+<label>Quantity Produced</label><input type="number" id="prodQty" placeholder="Quantity">
+<label>Unit</label><select id="prodUnit"><option>Litres</option><option>Kg</option><option>Pieces</option></select>
+<button class="save" onclick="addProduction()">Save Production</button>
+</div>
+<div class="card"><h3>Production Records</h3><div class="tablewrap"><table id="productionTable"></table></div></div>
+</section>
+<section id="sales">
+<div class="card">
+<h3>Record Sales</h3>
+<label>Date</label><input type="date" id="saleDate">
+<label>Product</label><select id="saleProduct"><option>Fresh Milk</option><option>Yoghurt</option><option>Cheese</option><option>Animal Feeds</option></select>
+<label>Quantity</label><input type="number" id="saleQty">
+<label>Total Amount (KES)</label><input type="number" id="saleAmount">
+<label>Customer</label><input id="customer" placeholder="Customer name">
+<button class="save" onclick="addSale()">Save Sale</button>
+</div>
+<div class="card"><h3>Sales Records</h3><div class="tablewrap"><table id="salesTable"></table></div></div>
+</section>
+<section id="expenses">
+<div class="card">
+<h3>Record Expense</h3>
+<label>Date</label><input type="date" id="expenseDate">
+<label>Expense Description</label><input id="expenseName" placeholder="Transport, wages, electricity">
+<label>Amount (KES)</label><input type="number" id="expenseAmount">
+<button class="save" onclick="addExpense()">Save Expense</button>
+</div>
+<div class="card"><h3>Expense Records</h3><div class="tablewrap"><table id="expenseTable"></table></div></div>
+</section>
+<section id="stock">
+<div class="card">
+<h3>Inventory / Stock</h3>
+<label>Item Name</label><input id="stockName" placeholder="Milk packaging, sugar, bottles">
+<label>Quantity</label><input type="number" id="stockQty">
+<label>Unit</label><input id="stockUnit" placeholder="Pieces, kg, litres">
+<button class="save" onclick="addStock()">Save Stock</button>
+</div>
+<div class="card"><h3>Stock Records</h3><div class="tablewrap"><table id="stockTable"></table></div></div>
+</section>
+<section id="reports">
+<h3>Business Reports</h3>
+<div class="card">
+<p>Total Milk Received: <strong id="rMilk">0</strong> litres</p>
+<p>Total Production: <strong id="rProduction">0</strong></p>
+<p>Total Sales: KES <strong id="rSales">0</strong></p>
+<p>Total Expenses: KES <strong id="rExpenses">0</strong></p>
+<p>Estimated Balance: KES <strong id="rBalance">0</strong></p>
+</div>
+<div class="card">
+<h3>Backup Your Records</h3>
+<p><small>Download a backup or restore previous records.</small></p>
+<button class="save" onclick="backup()">Download Backup</button>
+<input type="file" id="restoreFile" accept=".json" onchange="restoreBackup(event)">
+</div>
+</section>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem('barakaData')||'{"farmers":[],"intakes":[],"production":[],"sales":[],"expenses":[],"stock":[]}');
+function save(){localStorage.setItem('barakaData',JSON.stringify(data));render()}
+function show(id,btn){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');render()
+}
+function val(id){return document.getElementById(id).value}
+function today(id){document.getElementById(id).value=new Date().toISOString().slice(0,10)}
+function addFarmer(){
+if(!val('farmerName'))return alert('Enter farmer name');
+data.farmers.push({name:val('farmerName'),phone:val('farmerPhone'),location:val('farmerLocation')});
+['farmerName','farmerPhone','farmerLocation'].forEach(id=>document.getElementById(id).value='');
+save();alert('Farmer saved')
+}
+function addIntake(){
+let litres=Number(val('intakeLitres')),rate=Number(val('intakeRate'));
+if(!val('intakeFarmer')||litres<=0)return alert('Select farmer and enter litres');
+data.intakes.push({farmer:val('intakeFarmer'),date:val('intakeDate'),litres,rate,quality:val('quality'),amount:litres*rate});
+save();alert('Milk intake saved')
+}
+function addProduction(){
+let qty=Number(val('prodQty'));if(qty<=0)return alert('Enter production quantity');
+data.production.push({date:val('prodDate'),product:val('product'),qty,unit:val('prodUnit')});
+save();alert('Production saved')
+}
+function addSale(){
+let amount=Number(val('saleAmount')),qty=Number(val('saleQty'));
+if(amount<=0||qty<=0)return alert('Enter quantity and amount');
+data.sales.push({date:val('saleDate'),product:val('saleProduct'),qty,amount,customer:val('customer')});
+save();alert('Sale saved')
+}
+function addExpense(){
+let amount=Number(val('expenseAmount'));
+if(amount<=0||!val('expenseName'))return alert('Enter expense details');
+data.expenses.push({date:val('expenseDate'),name:val('expenseName'),amount});
+save();alert('Expense saved')
+}
+function addStock(){
+if(!val('stockName')||Number(val('stockQty'))<0)return alert('Enter stock details');
+data.stock.push({name:val('stockName'),qty:Number(val('stockQty')),unit:val('stockUnit')});
+save();alert('Stock saved')
+}
+function table(id,headers,rows){
+document.getElementById(id).innerHTML='<tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+}
+function render(){
+document.getElementById('farmerCount').textContent=data.farmers.length;
+let milk=data.intakes.filter(x=>x.quality==='Accepted').reduce((s,x)=>s+x.litres,0);
+let prod=data.production.reduce((s,x)=>s+x.qty,0);
+let sales=data.sales.reduce((s,x)=>s+x.amount,0);
+let expenses=data.expenses.reduce((s,x)=>s+x.amount,0);
+document.getElementById('milkTotal').textContent=milk;
+document.getElementById('productionTotal').textContent=prod;
+document.getElementById('salesTotal').textContent=sales.toLocaleString();
+document.getElementById('intakeFarmer').innerHTML=data.farmers.map(f=>'<option>'+f.name+'</option>').join('');
+table('farmerTable',['Name','Phone','Location'],data.farmers.map(f=>[f.name,f.phone,f.location]));
+table('intakeTable',['Date','Farmer','Litres','Rate','Quality','Amount'],data.intakes.map(x=>[x.date,x.farmer,x.litres,x.rate,x.quality,x.amount]));
+table('productionTable',['Date','Product','Quantity','Unit'],data.production.map(x=>[x.date,x.product,x.qty,x.unit]));
+table('salesTable',['Date','Product','Quantity','Amount','Customer'],data.sales.map(x=>[x.date,x.product,x.qty,x.amount,x.customer]));
+table('expenseTable',['Date','Description','Amount'],data.expenses.map(x=>[x.date,x.name,x.amount]));
+table('stockTable',['Item','Quantity','Unit'],data.stock.map(x=>[x.name,x.qty,x.unit]));
+document.getElementById('rMilk').textContent=milk;
+document.getElementById('rProduction').textContent=prod;
+document.getElementById('rSales').textContent=sales.toLocaleString();
+document.getElementById('rExpenses').textContent=expenses.toLocaleString();
+document.getElementById('rBalance').textContent=(sales-expenses).toLocaleString()
+}
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='baraka-dairy-backup.json';a.click()
+}
+function restoreBackup(event){
+let file=event.target.files[0];if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{try{data=JSON.parse(reader.result);save();alert('Backup restored')}catch(e){alert('Invalid backup file')}};
+reader.readAsText(file)
+}
+['intakeDate','prodDate','saleDate','expenseDate'].forEach(today);
+render();
+</script>
+</body>
+</html>
