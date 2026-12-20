@@ -198,7 +198,7 @@ appId:"1:1049269247882:web:1298c508d0357c6377b273",
 measurementId:"G-N17YSMSK02"
 };
 
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true});
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("en-CA");
 const money=n=>"KES "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
