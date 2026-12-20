@@ -185,10 +185,7 @@ window.onerror = function(message) {
 };
   </script>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{initializeFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={
+import{initializeFirestore,collection,doc,getDoc,getDocFromServer,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 apiKey:"AIzaSyCBMDslB8NPA04ViW4WqJqKy3ER3zObIo0",
 authDomain:"baraka-dairy-llc.firebaseapp.com",
 projectId:"baraka-dairy-llc",
@@ -221,7 +218,7 @@ onAuthStateChanged(auth,async u=>{
 stop();currentUser=u;profile=null;
 if(!u){$("app").classList.add("hidden");$("login").classList.remove("hidden");return}
 try{
-let s=await getDoc(doc(db,"users",u.uid));
+let s=await getDocFromServer(doc(db,"users",u.uid));
 if(!s.exists()||s.data().active!==true||!["admin","employee"].includes(s.data().role)){await signOut(auth);$("loginMsg").textContent="Staff profile missing or inactive. Contact admin.";return}
 profile=s.data();$("login").classList.add("hidden");$("app").classList.remove("hidden");
 $("userName").textContent=profile.name||u.email;$("rolePill").textContent=profile.role;
