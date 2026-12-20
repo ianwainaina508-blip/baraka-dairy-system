@@ -179,6 +179,11 @@ td,th{padding:9px;border-bottom:1px solid var(--border);text-align:left}
 </main>
 </section>
 
+  <script>
+window.onerror = function(message) {
+  document.getElementById("loginMsg").textContent = "App error: " + message;
+};
+  </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
