@@ -228,7 +228,10 @@ profile=s.data();$("login").classList.add("hidden");$("app").classList.remove("h
 $("userName").textContent=profile.name||u.email;$("rolePill").textContent=profile.role;
 $("staffTab").classList.toggle("hidden",!admin());$("reportsTab").classList.toggle("hidden",!admin());
 start();page("dashboard");
-}catch(e){message(e.message,true)}
+}catch(e){
+$("app").classList.add("hidden");
+$("login").classList.remove("hidden");
+$("loginMsg").textContent="Profile check failed: "+e.message;
 });
 
 function monthMilk(m){return intakes.filter(x=>(x.date||"").startsWith(m)).reduce((a,x)=>a+Number(x.litres||0),0)}
