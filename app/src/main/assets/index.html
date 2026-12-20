@@ -1,687 +1,326 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baraka Dairy Management</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baraka Dairy LLC</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#203329}
-header{background:#176b45;color:white;padding:20px 15px}header h2{margin:0}header p{margin:5px 0 0}
-nav{display:flex;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:2}
-nav button{border:0;background:white;padding:14px 12px;white-space:nowrap;color:#176b45;font-weight:bold}
-nav button.active{background:#176b45;color:white}
-main{padding:14px;max-width:900px;margin:auto}.panel{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-h3{color:#176b45;margin-top:0}label{display:block;font-size:14px;font-weight:bold;margin:10px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:7px;font-size:16px;background:white}
-button.action{background:#176b45;color:white;border:0;padding:12px 16px;border-radius:7px;font-weight:bold;margin-top:12px}
-button.secondary{background:#e6f1ea;color:#176b45;border:0;padding:10px;border-radius:7px;margin:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.stat{background:#eaf4ed;padding:15px;border-radius:9px}.stat strong{display:block;font-size:22px;color:#176b45;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-th,td{text-align:left;padding:9px;border-bottom:1px solid #e4eae5}
-th{background:#edf5ef} .scroll{overflow-x:auto}
-.item{padding:12px;border-bottom:1px solid #e3e9e4}
-.item button{float:right;margin:0}
-.small{font-size:13px;color:#607067}.hidden{display:none}
+:root{--blue:#0759a6;--dark:#073b70;--light:#eaf4ff;--white:#fff;--bg:#f4f8fc;--border:#d6e4f1;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#18334c}
+header{background:var(--blue);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h2{margin:0;font-size:19px}
+header small{display:block;margin-top:4px}
+main{max-width:1100px;margin:auto;padding:15px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0}
+button{border:0;border-radius:7px;padding:11px 14px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#dcecff;color:var(--dark)}
+button.danger{background:var(--red)}
+button:disabled{opacity:.5}
+input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:7px;background:white;margin:5px 0 12px;font-size:15px}
+label{font-size:13px;font-weight:bold;color:var(--dark)}
+h2,h3{color:var(--dark)}
+.card{background:white;padding:15px;border:1px solid var(--border);border-radius:10px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:var(--light);padding:14px;border-radius:9px}
+.stat b{display:block;font-size:22px;color:var(--blue);margin-top:7px}
+.item{padding:12px 4px;border-bottom:1px solid var(--border);overflow:hidden}
+.item small{display:block;color:#657b8f;margin-top:5px}
+.right{float:right}
+.hidden{display:none!important}
+.notice{padding:10px;border-radius:7px;margin:10px 0;background:#e5f7eb;color:var(--green)}
+.error{background:#ffe9e7;color:var(--red)}
+.muted{color:#657b8f;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid var(--border);text-align:left}
+.tablewrap{overflow-x:auto}
+#login{max-width:420px;margin:50px auto;padding:20px}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}}
 </style>
 </head>
 <body>
+<section id="login" class="card">
+<h2>🥛 Baraka Dairy LLC</h2>
+<p>Staff login</p>
+<label>Email address</label>
+<input id="email" type="email" placeholder="Enter email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<button id="loginBtn">Login</button>
+<p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="app" class="hidden">
 <header>
-<h2>BARAKA DAIRY LLC</h2>
-<p>Dairy Management System | Kenya | KES</p>
+<div><h2>🥛 BARAKA DAIRY LLC</h2><small>Management System · Kenya</small></div>
+<div style="text-align:right"><span id="userName"></span><br><small id="rolePill"></small><br><button id="logoutBtn" class="secondary">Logout</button></div>
 </header>
-<nav id="nav">
-<button class="active" onclick="show('dashboard',this)">Dashboard</button>
-<button onclick="show('farmers',this)">Farmers</button>
-<button onclick="show('intake',this)">Milk Intake</button>
-<button onclick="show('sales',this)">Sales</button>
-<button onclick="show('reports',this)">Reports</button>
-<button onclick="show('backup',this)">Backup</button>
-</nav>
 <main>
+<div id="message"></div>
+<p class="muted" id="syncStatus">Connecting...</p>
+<nav id="nav">
+<button data-page="dashboard">Dashboard</button>
+<button data-page="farmers" class="secondary">Farmers</button>
+<button data-page="intakes" class="secondary">Milk intake</button>
+<button data-page="people" class="secondary">Salespeople</button>
+<button data-page="sales" class="secondary">Sales</button>
+<button data-page="reports" id="reportsTab" class="secondary">Reports</button>
+<button data-page="staff" id="staffTab" class="secondary">Staff</button>
+</nav>
 
-<section id="dashboard">
-<div class="panel"><h3>Business Overview</h3><div class="grid">
-<div class="stat">Farmers<strong id="farmerCount">0</strong></div>
-<div class="stat">Today's Milk<strong id="todayMilk">0 L</strong></div>
-<div class="stat">Yoghurt Sales<strong id="yoghurtTotal">KES 0</strong></div>
-<div class="stat">Fresh Milk Sales<strong id="freshTotal">KES 0</strong></div>
-<div class="stat">Total Sales<strong id="allSales">KES 0</strong></div>
-</div></div>
-<div class="panel"><h3>Today's Activity</h3><div id="todaySummary"></div></div>
-</section>
-
-<section id="farmers" class="hidden">
-<div class="panel"><h3>Register Farmer</h3>
-<label>Farmer Name</label><input id="farmerName" placeholder="Full name">
-<label>Phone Number</label><input id="farmerPhone" placeholder="Phone number">
-<label>Location</label><input id="farmerLocation" placeholder="Village / area">
-<button class="action" onclick="addFarmer()">Save Farmer</button>
+<section id="page-dashboard" class="page">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="stat">Registered farmers<b id="statFarmers">0</b></div>
+<div class="stat">Today's milk<b id="statMilk">0 L</b></div>
+<div class="stat">Today's sales<b id="statSales">KES 0</b></div>
+<div class="stat">Salespeople<b id="statPeople">0</b></div>
 </div>
-<div class="panel"><h3>All Farmers</h3><input id="farmerSearch" placeholder="Search farmer..." oninput="renderFarmers()">
-<div id="farmerList"></div></div>
-<div class="panel hidden" id="farmerProfile"></div>
+<div class="card">
+<h3>Monthly milk collection</h3>
+<label>Select month</label><input type="month" id="dashMonth">
+<h2 id="monthTotal">0 L</h2>
+</div>
+<div class="two">
+<div class="card"><h3>Recent milk intake</h3><div id="recentIntakes"></div></div>
+<div class="card"><h3>Recent sales</h3><div id="recentSales"></div></div>
+</div>
 </section>
 
-<section id="intake" class="hidden">
-<div class="panel"><h3>Record Milk Intake</h3>
+<section id="page-farmers" class="page hidden">
+<h2>Farmers</h2>
+<div class="card">
+<h3>Register farmer</h3>
+<label>Farmer name</label><input id="farmerName" placeholder="Full name">
+<label>Phone number</label><input id="farmerPhone" placeholder="Phone number">
+<label>Account number</label><input id="farmerAccount" placeholder="Farmer account number">
+<label>Location</label><input id="farmerLocation" placeholder="Village / location">
+<button id="saveFarmer">Save farmer</button>
+</div>
+<div class="card">
+<h3>Farmer list</h3>
+<input id="farmerSearch" placeholder="Search name, phone or account number">
+<div id="farmersList"></div>
+</div>
+<div id="farmerProfile" class="card hidden"></div>
+</section>
+
+<section id="page-intakes" class="page hidden">
+<h2>Milk intake</h2>
+<div class="card">
 <label>Farmer</label><select id="intakeFarmer"></select>
 <label>Date</label><input type="date" id="intakeDate">
-<label>Milk Quantity (Litres)</label><input type="number" id="litres" min="0" step="0.1">
-<label>Price per Litre (KES)</label><input type="number" id="rate" min="0" step="0.01" value="50">
-<label>Quality / Notes</label><input id="quality" placeholder="Optional">
-<button class="action" onclick="addIntake()">Save Milk Intake</button>
+<label>Litres received</label><input type="number" id="intakeLitres" min="0.01" step="0.01" placeholder="Litres">
+<button id="saveIntake">Save milk intake</button>
 </div>
-<div class="panel"><h3>Milk Intake Records</h3>
-<label>Choose Date</label><input type="date" id="intakeFilter" onchange="renderIntakes()">
-<div id="intakeList"></div></div>
+<div class="card"><h3>Milk intake records</h3><div id="intakesList"></div></div>
 </section>
 
-<section id="sales" class="hidden">
-<div class="panel"><h3>Record Product Sales</h3>
-<label>Sales Date</label><input type="date" id="salesDate">
-<label>Salesperson</label><input id="salesperson" placeholder="Salesperson name">
-<label>Product</label><select id="product">
-<optgroup label="Vanilla Yoghurt">
-<option>Vanilla Yoghurt 500ml</option><option>Vanilla Yoghurt 250ml</option><option>Vanilla Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Strawberry Yoghurt">
-<option>Strawberry Yoghurt 500ml</option><option>Strawberry Yoghurt 250ml</option><option>Strawberry Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Fresh Milk">
-<option>Fresh Milk 500ml</option><option>Fresh Milk 200ml</option>
-</optgroup>
+<section id="page-people" class="page hidden">
+<h2>Salespeople</h2>
+<div class="card">
+<label>Name</label><input id="personName" placeholder="Salesperson name">
+<label>Phone</label><input id="personPhone" placeholder="Phone number">
+<button id="savePerson">Register salesperson</button>
+</div>
+<div class="card"><h3>Salesperson list</h3><div id="peopleList"></div></div>
+</section>
+
+<section id="page-sales" class="page hidden">
+<h2>Sales records</h2>
+<div class="card">
+<label>Salesperson</label><select id="salePerson"></select>
+<label>Date</label><input type="date" id="saleDate">
+<label>Product</label>
+<select id="saleProduct">
+<option>Vanilla yoghurt 500ml</option>
+<option>Vanilla yoghurt 250ml</option>
+<option>Vanilla yoghurt 150ml</option>
+<option>Strawberry yoghurt 500ml</option>
+<option>Strawberry yoghurt 250ml</option>
+<option>Strawberry yoghurt 150ml</option>
+<option>Fresh milk 500ml</option>
+<option>Fresh milk 200ml</option>
 </select>
-<label>Quantity Issued to Salesperson</label><input type="number" id="issued" min="0" step="1">
-<label>Quantity Sold</label><input type="number" id="sold" min="0" step="1">
-<label>Selling Price per Unit (KES)</label><input type="number" id="unitPrice" min="0" step="0.01">
-<button class="action" onclick="addSale()">Save Sales Record</button>
-<p class="small">Unsold balance is calculated automatically: issued minus sold.</p>
+<label>Quantity issued</label><input type="number" id="saleIssued" min="0" step="1">
+<label>Quantity sold</label><input type="number" id="saleSold" min="0" step="1">
+<label>Selling price per unit (KES)</label><input type="number" id="salePrice" min="0" step="0.01">
+<button id="saveSale">Save sales record</button>
 </div>
-<div class="panel"><h3>Sales Records</h3>
-<label>Filter by Date</label><input type="date" id="salesFilter" onchange="renderSales()">
-<div id="salesList"></div></div>
+<div class="card"><h3>Sales history</h3><div id="salesList"></div></div>
 </section>
 
-<section id="reports" class="hidden">
-<div class="panel"><h3>Sales Summary</h3>
-<label>From Date</label><input type="date" id="reportFrom">
-<label>To Date</label><input type="date" id="reportTo">
-<button class="action" onclick="renderReports()">Generate Report</button>
-<div id="reportOutput"></div></div>
-<div class="panel"><h3>Product Breakdown</h3><div id="productBreakdown"></div></div>
+<section id="page-reports" class="page hidden">
+<h2>Reports</h2>
+<div class="card">
+<label>Choose month</label><input type="month" id="reportMonth">
+<div class="grid">
+<div class="stat">Milk collected<b id="reportMilk">0 L</b></div>
+<div class="stat">Sales value<b id="reportSales">KES 0</b></div>
+<div class="stat">Units sold<b id="reportUnits">0</b></div>
+</div>
+<h3>Milk collected by farmer</h3><div id="farmerReport"></div>
+<h3>Sales by product</h3><div id="productReport"></div>
+</div>
 </section>
 
-<section id="backup" class="hidden">
-<div class="panel"><h3>Backup Your Records</h3>
-<p>Download a copy of your records and keep it somewhere safe.</p>
-<button class="action" onclick="downloadBackup()">Download Backup</button>
-<hr>
-<h3>Restore Records</h3>
-<p class="small">Restoring replaces the current records with the backup file.</p>
-<input type="file" id="restoreFile" accept=".json,application/json">
-<button class="action" onclick="restoreBackup()">Restore Backup</button>
+<section id="page-staff" class="page hidden">
+<h2>Staff management</h2>
+<div class="card">
+<p>Create the employee's login first in Firebase Authentication. Then enter the UID below to activate their staff profile.</p>
+<label>Employee Firebase UID</label><input id="staffUid" placeholder="Paste Authentication UID">
+<label>Employee name</label><input id="staffName" placeholder="Employee name">
+<label>Email</label><input id="staffEmail" type="email" placeholder="Employee email">
+<label>Role</label><select id="staffRole"><option value="employee">Employee</option><option value="admin">Admin</option></select>
+<button id="saveStaff">Save staff profile</button>
 </div>
+<div class="card"><h3>Staff accounts</h3><div id="staffList"></div></div>
 </section>
 </main>
+</section>
 
-<script>
-const KEY='barakaData';
-let data={farmers:[],intakes:[],sales:[],expenses:[]};
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,doc,getDoc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCBMDslB8NPA04ViW4WqJqKy3ER3zObIo0",
+authDomain:"baraka-dairy-llc.firebaseapp.com",
+projectId:"baraka-dairy-llc",
+storageBucket:"baraka-dairy-llc.firebasestorage.app",
+messagingSenderId:"1049269247882",
+appId:"1:1049269247882:web:1298c508d0357c6377b273",
+measurementId:"G-N17YSMSK02"
+};
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const money=n=>"KES "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
+let currentUser=null,profile=null,farmers=[],intakes=[],salespeople=[],sales=[],staff=[],unsubs=[];
+const admin=()=>profile?.role==="admin";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const actor=()=>({createdBy:currentUser.uid,createdByName:profile?.name||currentUser.email,createdAt:serverTimestamp()});
+
+function message(t,error=false){$("message").innerHTML=`<div class="notice ${error?"error":""}">${esc(t)}</div>`}
+function stop(){unsubs.forEach(f=>f());unsubs=[]}
+function listen(name,setter){unsubs.push(onSnapshot(collection(db,name),s=>{setter(s.docs.map(d=>({id:d.id,...d.data()})));renderAll()},e=>message("Sync error: "+e.message,true)))}
+function start(){stop();listen("farmers",v=>farmers=v);listen("milkIntakes",v=>intakes=v);listen("salespersons",v=>salespeople=v);listen("sales",v=>sales=v);if(admin())listen("users",v=>staff=v);$("syncStatus").textContent="Live sync active · shared records"}
+
+function page(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("secondary",b.dataset.page!==p))}
+$("nav").onclick=e=>{let b=e.target.closest("[data-page]");if(b)page(b.dataset.page)};
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async u=>{
+stop();currentUser=u;profile=null;
+if(!u){$("app").classList.add("hidden");$("login").classList.remove("hidden");return}
 try{
-const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-if(saved&&typeof saved==='object')data={...data,...saved};
-}catch(e){alert('Existing records could not be read. Please use your backup.');}
-data.farmers=Array.isArray(data.farmers)?data.farmers:[];
-data.intakes=Array.isArray(data.intakes)?data.intakes:[];
-data.sales=Array.isArray(data.sales)?data.sales:[];
-data.expenses=Array.isArray(data.expenses)?data.expenses:[];
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function show(id,btn){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-refresh();
+let s=await getDoc(doc(db,"users",u.uid));
+if(!s.exists()||s.data().active!==true||!["admin","employee"].includes(s.data().role)){await signOut(auth);$("loginMsg").textContent="Staff profile missing or inactive. Contact admin.";return}
+profile=s.data();$("login").classList.add("hidden");$("app").classList.remove("hidden");
+$("userName").textContent=profile.name||u.email;$("rolePill").textContent=profile.role;
+$("staffTab").classList.toggle("hidden",!admin());$("reportsTab").classList.toggle("hidden",!admin());
+start();page("dashboard");
+}catch(e){message(e.message,true)}
+});
+
+function monthMilk(m){return intakes.filter(x=>(x.date||"").startsWith(m)).reduce((a,x)=>a+Number(x.litres||0),0)}
+function fill(){
+$("intakeFarmer").innerHTML='<option value="">Select farmer</option>'+farmers.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} · ${esc(f.accountNumber||"")}</option>`).join("");
+$("salePerson").innerHTML='<option value="">Select salesperson</option>'+salespeople.filter(p=>p.active!==false).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
 }
-function addFarmer(){
-const name=document.getElementById('farmerName').value.trim();
-if(!name)return alert('Enter farmer name.');
-data.farmers.push({id:Date.now(),name,phone:document.getElementById('farmerPhone').value,location:document.getElementById('farmerLocation').value});
-save();['farmerName','farmerPhone','farmerLocation'].forEach(x=>document.getElementById(x).value='');refresh();alert('Farmer saved.');
+function renderAll(){fill();renderDashboard();renderFarmers();renderIntakes();renderPeople();renderSales();renderReports();if(admin())renderStaff()}
+
+function renderDashboard(){
+$("statFarmers").textContent=farmers.length;
+$("statPeople").textContent=salespeople.filter(p=>p.active!==false).length;
+$("statMilk").textContent=intakes.filter(x=>x.date===today()).reduce((a,x)=>a+Number(x.litres||0),0).toFixed(2)+" L";
+$("statSales").textContent=money(sales.filter(x=>x.date===today()).reduce((a,x)=>a+Number(x.amount||0),0));
+let m=$("dashMonth").value||today().slice(0,7);
+$("monthTotal").textContent=monthMilk(m).toFixed(2)+" L";
+$("recentIntakes").innerHTML=intakes.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5).map(x=>`<div class="item">${esc(x.farmerName)} · ${esc(x.date)} <span class="right">${x.litres} L</span></div>`).join("")||"No milk records yet";
+$("recentSales").innerHTML=sales.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5).map(x=>`<div class="item">${esc(x.product)} · ${esc(x.salespersonName)} <span class="right">${money(x.amount)}</span></div>`).join("")||"No sales records yet";
 }
+$("dashMonth").value=today().slice(0,7);$("dashMonth").onchange=renderDashboard;
+
 function renderFarmers(){
-const q=(document.getElementById('farmerSearch').value||'').toLowerCase();
-const list=data.farmers.filter(f=>String(f.name||'').toLowerCase().includes(q));
-document.getElementById('farmerList').innerHTML=list.map(f=>`<div class="item"><button class="secondary" onclick="viewFarmer('${f.id}')">View Profile</button><b>${esc(f.name)}</b><br><span class="small">${esc(f.phone||'')} · ${esc(f.location||'')}</span><div style="clear:both"></div></div>`).join('')||'No farmers registered yet.';
-document.getElementById('intakeFarmer').innerHTML=data.farmers.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+let q=($("farmerSearch").value||"").toLowerCase();
+$("farmersList").innerHTML=farmers.filter(f=>[f.name,f.phone,f.accountNumber,f.location].some(v=>(v||"").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(f=>`<div class="item"><button class="secondary right" onclick="window.openFarmer('${f.id}')">View profile</button><strong>${esc(f.name)}</strong><small>Account: ${esc(f.accountNumber||"Not added")} · ${esc(f.phone||"")}</small></div>`).join("")||"No farmers found";
 }
-function viewFarmer(id){
-const f=data.farmers.find(x=>String(x.id)===String(id));if(!f)return;
-const rows=data.intakes.filter(x=>String(x.farmerId)===String(id)||x.farmer===f.name);
-const total=rows.reduce((s,x)=>s+Number(x.litres||0),0);
-const amount=rows.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('farmerProfile').classList.remove('hidden');
-document.getElementById('farmerProfile').innerHTML=`<h3>${esc(f.name)} - Farmer Profile</h3><p>${esc(f.phone||'')} · ${esc(f.location||'')}</p><div class="grid"><div class="stat">Total Milk<strong>${total.toFixed(1)} L</strong></div><div class="stat">Total Value<strong>${money(amount)}</strong></div><div class="stat">Deliveries<strong>${rows.length}</strong></div></div><h3>Daily Milk History</h3><div class="scroll"><table><tr><th>Date</th><th>Litres</th><th>Rate</th><th>Amount</th></tr>${rows.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<tr><td>${esc(x.date)}</td><td>${Number(x.litres||0)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
-}
-function addIntake(){
-const farmer=data.farmers.find(f=>String(f.id)===document.getElementById('intakeFarmer').value);
-const litres=Number(document.getElementById('litres').value),rate=Number(document.getElementById('rate').value);
-if(!farmer)return alert('Register or select a farmer first.');
-if(!litres||litres<0||rate<0)return alert('Enter valid litres and rate.');
-data.intakes.push({id:Date.now(),farmerId:farmer.id,farmer:farmer.name,date:document.getElementById('intakeDate').value||today(),litres,rate,quality:document.getElementById('quality').value,amount:litres*rate});
-save();document.getElementById('litres').value='';refresh();alert('Milk intake saved.');
-}
+$("farmerSearch").oninput=renderFarmers;
+$("saveFarmer").onclick=async()=>{
+let name=$("farmerName").value.trim();if(!name)return message("Enter farmer name",true);
+try{await addDoc(collection(db,"farmers"),{name,phone:$("farmerPhone").value.trim(),accountNumber:$("farmerAccount").value.trim(),location:$("farmerLocation").value.trim(),...actor()});["farmerName","farmerPhone","farmerAccount","farmerLocation"].forEach(i=>$(i).value="");message("Farmer saved")}
+catch(e){message(e.message,true)}
+};
+window.openFarmer=id=>{
+let f=farmers.find(x=>x.id===id);if(!f)return;
+let rows=intakes.filter(x=>x.farmerId===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+let total=rows.reduce((a,x)=>a+Number(x.litres||0),0),months={};
+rows.forEach(x=>{let m=(x.date||"").slice(0,7);months[m]=(months[m]||0)+Number(x.litres||0)});
+$("farmerProfile").classList.remove("hidden");
+$("farmerProfile").innerHTML=`<button class="secondary right" onclick="document.getElementById('farmerProfile').classList.add('hidden')">Close</button><h3>${esc(f.name)}</h3><p>Account: ${esc(f.accountNumber||"Not added")}<br>Phone: ${esc(f.phone||"")}<br>Location: ${esc(f.location||"")}</p><div class="stat">Total milk supplied<b>${total.toFixed(2)} L</b></div><h3>Milk supplied per month</h3>${Object.keys(months).sort().reverse().map(m=>`<div class="item">${esc(m)} <span class="right">${months[m].toFixed(2)} L</span></div>`).join("")||"No monthly records"}<h3>Daily intake history</h3>${rows.map(x=>`<div class="item">${esc(x.date)} <span class="right">${Number(x.litres||0).toFixed(2)} L</span></div>`).join("")||"No daily records"}`;
+};
+
+$("intakeDate").value=today();
+$("saveIntake").onclick=async()=>{
+let id=$("intakeFarmer").value,litres=Number($("intakeLitres").value),f=farmers.find(x=>x.id===id),date=$("intakeDate").value;
+if(!f||!date||litres<=0)return message("Select farmer, date and valid litres",true);
+try{await addDoc(collection(db,"milkIntakes"),{farmerId:id,farmerName:f.name,date,litres,...actor()});$("intakeLitres").value="";message("Milk intake saved")}
+catch(e){message(e.message,true)}
+};
 function renderIntakes(){
-const date=document.getElementById('intakeFilter').value;
-const rows=data.intakes.filter(x=>!date||x.date===date);
-document.getElementById('intakeList').innerHTML=`<p><b>Total: ${rows.reduce((s,x)=>s+Number(x.litres||0),0).toFixed(1)} litres</b></p><div class="scroll"><table><tr><th>Date</th><th>Farmer</th><th>Litres</th><th>Amount</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.farmer)}</td><td>${Number(x.litres||0)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
+$("intakesList").innerHTML=intakes.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,100).map(x=>`<div class="item">${esc(x.date)} · ${esc(x.farmerName)} <span class="right">${Number(x.litres||0).toFixed(2)} L</span>${admin()?`<button class="danger right" onclick="window.removeRecord('milkIntakes','${x.id}')">Delete</button>`:""}</div>`).join("")||"No intake records";
 }
-function addSale(){
-const issued=Number(document.getElementById('issued').value),sold=Number(document.getElementById('sold').value),price=Number(document.getElementById('unitPrice').value);
-if(!Number.isInteger(issued)||!Number.isInteger(sold)||issued<0||sold<0||sold>issued||price<0||!document.getElementById('issued').value||!document.getElementById('sold').value)return alert('Check quantities and price. Sold quantity cannot exceed issued quantity.');
-data.sales.push({id:Date.now(),date:document.getElementById('salesDate').value||today(),salesperson:document.getElementById('salesperson').value,product:document.getElementById('product').value,issued,sold,unsold:issued-sold,price,amount:sold*price});
-save();document.getElementById('issued').value='';document.getElementById('sold').value='';refresh();alert('Sales record saved.');
+
+$("savePerson").onclick=async()=>{
+let name=$("personName").value.trim();if(!name)return message("Enter salesperson name",true);
+try{await addDoc(collection(db,"salespersons"),{name,phone:$("personPhone").value.trim(),active:true,...actor()});$("personName").value="";$("personPhone").value="";message("Salesperson saved")}
+catch(e){message(e.message,true)}
+};
+function renderPeople(){
+$("peopleList").innerHTML=salespeople.map(p=>`<div class="item"><strong>${esc(p.name)}</strong> · ${esc(p.phone||"")} <span class="right">${p.active===false?"Inactive":"Active"}</span>${admin()?`<button class="secondary right" onclick="window.togglePerson('${p.id}',${p.active===false?'true':'false'})">${p.active===false?"Activate":"Deactivate"}</button>`:""}</div>`).join("")||"No salespeople registered";
 }
+window.togglePerson=async(id,active)=>{if(!admin())return;try{await updateDoc(doc(db,"salespersons",id),{active});message("Salesperson updated")}catch(e){message(e.message,true)}};
+
+$("saleDate").value=today();
+$("saveSale").onclick=async()=>{
+let person=salespeople.find(p=>p.id===$("salePerson").value),issued=Number($("saleIssued").value),sold=Number($("saleSold").value),price=Number($("salePrice").value),date=$("saleDate").value;
+if(!person||!date||issued<0||sold<0||sold>issued||price<0||!Number.isFinite(issued)||!Number.isFinite(sold))return message("Check salesperson, quantities and price. Sold cannot exceed issued.",true);
+try{await addDoc(collection(db,"sales"),{salespersonId:person.id,salespersonName:person.name,date,product:$("saleProduct").value,issued,sold,unsold:issued-sold,price,amount:sold*price,...actor()});$("saleIssued").value="";$("saleSold").value="";$("salePrice").value="";message("Sales record saved")}
+catch(e){message(e.message,true)}
+};
 function renderSales(){
-const date=document.getElementById('salesFilter').value;
-const rows=data.sales.filter(x=>!date||x.date===date);
-document.getElementById('salesList').innerHTML=`<div class="scroll"><table><tr><th>Date</th><th>Product</th><th>Issued</th><th>Sold</th><th>Balance</th><th>Price</th><th>Total</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.issued??x.qty??0}</td><td>${x.sold??x.qty??0}</td><td>${x.unsold??0}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div><p><b>Sales total: ${money(rows.reduce((s,x)=>s+Number(x.amount||0),0))}</b></p>`;
+$("salesList").innerHTML=sales.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,100).map(x=>`<div class="item"><strong>${esc(x.product)}</strong><small>${esc(x.date)} · ${esc(x.salespersonName)}</small>Issued: ${x.issued} · Sold: ${x.sold} · Balance: ${x.unsold}<br>Price: ${money(x.price)} · Total: <b>${money(x.amount)}</b>${admin()?`<button class="danger right" onclick="window.removeRecord('sales','${x.id}')">Delete</button>`:""}</div>`).join("")||"No sales records";
 }
-function isYoghurt(x){return String(x.product||'').toLowerCase().includes('yoghurt')||String(x.product||'').toLowerCase().includes('yogurt');}
+
 function renderReports(){
-const from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;
-const rows=data.sales.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
-const yogurt=rows.filter(isYoghurt),fresh=rows.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'));
-const sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('reportOutput').innerHTML=`<div class="grid"><div class="stat">Yoghurt Sales<strong>${money(sum(yogurt))}</strong></div><div class="stat">Fresh Milk Sales<strong>${money(sum(fresh))}</strong></div><div class="stat">Combined Sales<strong>${money(sum(rows))}</strong></div></div>`;
-const products=[...new Set(rows.map(x=>x.product||'Other'))];
-document.getElementById('productBreakdown').innerHTML=`<div class="scroll"><table><tr><th>Product</th><th>Issued</th><th>Sold</th><th>Unsold</th><th>Sales</th></tr>${products.map(p=>{const a=rows.filter(x=>(x.product||'Other')===p);return `<tr><td>${esc(p)}</td><td>${a.reduce((s,x)=>s+Number(x.issued??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.sold??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.unsold||0),0)}</td><td>${money(sum(a))}</td></tr>`}).join('')}</table></div>`;
+if(!admin())return;
+let m=$("reportMonth").value||today().slice(0,7),mi=intakes.filter(x=>(x.date||"").startsWith(m)),ms=sales.filter(x=>(x.date||"").startsWith(m));
+$("reportMilk").textContent=mi.reduce((a,x)=>a+Number(x.litres||0),0).toFixed(2)+" L";
+$("reportSales").textContent=money(ms.reduce((a,x)=>a+Number(x.amount||0),0));
+$("reportUnits").textContent=ms.reduce((a,x)=>a+Number(x.sold||0),0);
+let byFarmer={};mi.forEach(x=>byFarmer[x.farmerName]=(byFarmer[x.farmerName]||0)+Number(x.litres||0));
+$("farmerReport").innerHTML=Object.entries(byFarmer).map(([n,v])=>`<div class="item">${esc(n)} <span class="right">${v.toFixed(2)} L</span></div>`).join("")||"No milk records for this month";
+let byProduct={};ms.forEach(x=>byProduct[x.product]=(byProduct[x.product]||0)+Number(x.amount||0));
+$("productReport").innerHTML=Object.entries(byProduct).map(([n,v])=>`<div class="item">${esc(n)} <span class="right">${money(v)}</span></div>`).join("")||"No sales records for this month";
 }
-function refresh(){
-document.getElementById('farmerCount').textContent=data.farmers.length;
-const t=today(),milk=data.intakes.filter(x=>x.date===t).reduce((s,x)=>s+Number(x.litres||0),0);
-const sales=data.sales.filter(x=>x.date===t),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('todayMilk').textContent=milk.toFixed(1)+' L';
-document.getElementById('yoghurtTotal').textContent=money(sum(sales.filter(isYoghurt)));
-document.getElementById('freshTotal').textContent=money(sum(sales.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'))));
-document.getElementById('allSales').textContent=money(sum(sales));
-document.getElementById('todaySummary').textContent=`${milk.toFixed(1)} litres received today. ${sales.length} sales records today.`;
-renderFarmers();renderIntakes();renderSales();renderReports();
+$("reportMonth").value=today().slice(0,7);$("reportMonth").onchange=renderReports;
+
+$("saveStaff").onclick=async()=>{
+if(!admin())return;
+let id=$("staffUid").value.trim(),name=$("staffName").value.trim(),email=$("staffEmail").value.trim(),role=$("staffRole").value;
+if(!id||!name||!email)return message("Enter UID, name and email",true);
+try{await setDoc(doc(db,"users",id),{name,email,role,active:true});["staffUid","staffName","staffEmail"].forEach(i=>$(i).value="");message("Staff profile saved")}
+catch(e){message(e.message,true)}
+};
+function renderStaff(){
+$("staffList").innerHTML=staff.map(s=>`<div class="item"><strong>${esc(s.name)}</strong> · ${esc(s.email)}<small>${esc(s.role)} · ${s.active?"Active":"Inactive"}</small><button class="secondary" onclick="window.staffStatus('${s.id}',${!s.active})">${s.active?"Deactivate":"Activate"}</button></div>`).join("")||"No staff profiles";
 }
-['intakeDate','salesDate'].forEach(id=>document.getElementById(id).value=today());
-['intakeFilter','salesFilter','reportFrom','reportTo'].forEach(id=>document.getElementById(id).value=today());
-function downloadBackup(){
-const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Baraka-Dairy-Backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
-}
-function restoreBackup(){
-const file=document.getElementById('restoreFile').files[0];if(!file)return alert('Choose a backup file first.');
-const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x||!Array.isArray(x.farmers)||!Array.isArray(x.intakes)||!Array.isArray(x.sales))throw Error();if(!confirm('Replace current records with this backup?'))return;data={...data,...x};save();refresh();alert('Backup restored.');}catch(e){alert('This backup file is not valid.');}};reader.readAsText(file);
-}
-refresh();
+window.staffStatus=async(id,active)=>{if(!admin())return;try{await updateDoc(doc(db,"users",id),{active});message("Staff status updated")}catch(e){message(e.message,true)}};
+window.removeRecord=async(col,id)=>{if(!admin()||!confirm("Delete this record?"))return;try{await deleteDoc(doc(db,col,id));message("Record deleted")}catch(e){message(e.message,true)}};
 </script>
 </body>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baraka Dairy Management</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#203329}
-header{background:#176b45;color:white;padding:20px 15px}header h2{margin:0}header p{margin:5px 0 0}
-nav{display:flex;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:2}
-nav button{border:0;background:white;padding:14px 12px;white-space:nowrap;color:#176b45;font-weight:bold}
-nav button.active{background:#176b45;color:white}
-main{padding:14px;max-width:900px;margin:auto}.panel{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-h3{color:#176b45;margin-top:0}label{display:block;font-size:14px;font-weight:bold;margin:10px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:7px;font-size:16px;background:white}
-button.action{background:#176b45;color:white;border:0;padding:12px 16px;border-radius:7px;font-weight:bold;margin-top:12px}
-button.secondary{background:#e6f1ea;color:#176b45;border:0;padding:10px;border-radius:7px;margin:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.stat{background:#eaf4ed;padding:15px;border-radius:9px}.stat strong{display:block;font-size:22px;color:#176b45;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-th,td{text-align:left;padding:9px;border-bottom:1px solid #e4eae5}
-th{background:#edf5ef} .scroll{overflow-x:auto}
-.item{padding:12px;border-bottom:1px solid #e3e9e4}
-.item button{float:right;margin:0}
-.small{font-size:13px;color:#607067}.hidden{display:none}
-</style>
-</head>
-<body>
-<header>
-<h2>BARAKA DAIRY LLC</h2>
-<p>Dairy Management System | Kenya | KES</p>
-</header>
-<nav id="nav">
-<button class="active" onclick="show('dashboard',this)">Dashboard</button>
-<button onclick="show('farmers',this)">Farmers</button>
-<button onclick="show('intake',this)">Milk Intake</button>
-<button onclick="show('sales',this)">Sales</button>
-<button onclick="show('reports',this)">Reports</button>
-<button onclick="show('backup',this)">Backup</button>
-</nav>
-<main>
-
-<section id="dashboard">
-<div class="panel"><h3>Business Overview</h3><div class="grid">
-<div class="stat">Farmers<strong id="farmerCount">0</strong></div>
-<div class="stat">Today's Milk<strong id="todayMilk">0 L</strong></div>
-<div class="stat">Yoghurt Sales<strong id="yoghurtTotal">KES 0</strong></div>
-<div class="stat">Fresh Milk Sales<strong id="freshTotal">KES 0</strong></div>
-<div class="stat">Total Sales<strong id="allSales">KES 0</strong></div>
-</div></div>
-<div class="panel"><h3>Today's Activity</h3><div id="todaySummary"></div></div>
-</section>
-
-<section id="farmers" class="hidden">
-<div class="panel"><h3>Register Farmer</h3>
-<label>Farmer Name</label><input id="farmerName" placeholder="Full name">
-<label>Phone Number</label><input id="farmerPhone" placeholder="Phone number">
-<label>Location</label><input id="farmerLocation" placeholder="Village / area">
-<button class="action" onclick="addFarmer()">Save Farmer</button>
-</div>
-<div class="panel"><h3>All Farmers</h3><input id="farmerSearch" placeholder="Search farmer..." oninput="renderFarmers()">
-<div id="farmerList"></div></div>
-<div class="panel hidden" id="farmerProfile"></div>
-</section>
-
-<section id="intake" class="hidden">
-<div class="panel"><h3>Record Milk Intake</h3>
-<label>Farmer</label><select id="intakeFarmer"></select>
-<label>Date</label><input type="date" id="intakeDate">
-<label>Milk Quantity (Litres)</label><input type="number" id="litres" min="0" step="0.1">
-<label>Price per Litre (KES)</label><input type="number" id="rate" min="0" step="0.01" value="50">
-<label>Quality / Notes</label><input id="quality" placeholder="Optional">
-<button class="action" onclick="addIntake()">Save Milk Intake</button>
-</div>
-<div class="panel"><h3>Milk Intake Records</h3>
-<label>Choose Date</label><input type="date" id="intakeFilter" onchange="renderIntakes()">
-<div id="intakeList"></div></div>
-</section>
-
-<section id="sales" class="hidden">
-<div class="panel"><h3>Record Product Sales</h3>
-<label>Sales Date</label><input type="date" id="salesDate">
-<label>Salesperson</label><input id="salesperson" placeholder="Salesperson name">
-<label>Product</label><select id="product">
-<optgroup label="Vanilla Yoghurt">
-<option>Vanilla Yoghurt 500ml</option><option>Vanilla Yoghurt 250ml</option><option>Vanilla Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Strawberry Yoghurt">
-<option>Strawberry Yoghurt 500ml</option><option>Strawberry Yoghurt 250ml</option><option>Strawberry Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Fresh Milk">
-<option>Fresh Milk 500ml</option><option>Fresh Milk 200ml</option>
-</optgroup>
-</select>
-<label>Quantity Issued to Salesperson</label><input type="number" id="issued" min="0" step="1">
-<label>Quantity Sold</label><input type="number" id="sold" min="0" step="1">
-<label>Selling Price per Unit (KES)</label><input type="number" id="unitPrice" min="0" step="0.01">
-<button class="action" onclick="addSale()">Save Sales Record</button>
-<p class="small">Unsold balance is calculated automatically: issued minus sold.</p>
-</div>
-<div class="panel"><h3>Sales Records</h3>
-<label>Filter by Date</label><input type="date" id="salesFilter" onchange="renderSales()">
-<div id="salesList"></div></div>
-</section>
-
-<section id="reports" class="hidden">
-<div class="panel"><h3>Sales Summary</h3>
-<label>From Date</label><input type="date" id="reportFrom">
-<label>To Date</label><input type="date" id="reportTo">
-<button class="action" onclick="renderReports()">Generate Report</button>
-<div id="reportOutput"></div></div>
-<div class="panel"><h3>Product Breakdown</h3><div id="productBreakdown"></div></div>
-</section>
-
-<section id="backup" class="hidden">
-<div class="panel"><h3>Backup Your Records</h3>
-<p>Download a copy of your records and keep it somewhere safe.</p>
-<button class="action" onclick="downloadBackup()">Download Backup</button>
-<hr>
-<h3>Restore Records</h3>
-<p class="small">Restoring replaces the current records with the backup file.</p>
-<input type="file" id="restoreFile" accept=".json,application/json">
-<button class="action" onclick="restoreBackup()">Restore Backup</button>
-</div>
-</section>
-</main>
-
-<script>
-const KEY='barakaData';
-let data={farmers:[],intakes:[],sales:[],expenses:[]};
-try{
-const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-if(saved&&typeof saved==='object')data={...data,...saved};
-}catch(e){alert('Existing records could not be read. Please use your backup.');}
-data.farmers=Array.isArray(data.farmers)?data.farmers:[];
-data.intakes=Array.isArray(data.intakes)?data.intakes:[];
-data.sales=Array.isArray(data.sales)?data.sales:[];
-data.expenses=Array.isArray(data.expenses)?data.expenses:[];
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function show(id,btn){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-refresh();
-}
-function addFarmer(){
-const name=document.getElementById('farmerName').value.trim();
-if(!name)return alert('Enter farmer name.');
-data.farmers.push({id:Date.now(),name,phone:document.getElementById('farmerPhone').value,location:document.getElementById('farmerLocation').value});
-save();['farmerName','farmerPhone','farmerLocation'].forEach(x=>document.getElementById(x).value='');refresh();alert('Farmer saved.');
-}
-function renderFarmers(){
-const q=(document.getElementById('farmerSearch').value||'').toLowerCase();
-const list=data.farmers.filter(f=>String(f.name||'').toLowerCase().includes(q));
-document.getElementById('farmerList').innerHTML=list.map(f=>`<div class="item"><button class="secondary" onclick="viewFarmer('${f.id}')">View Profile</button><b>${esc(f.name)}</b><br><span class="small">${esc(f.phone||'')} · ${esc(f.location||'')}</span><div style="clear:both"></div></div>`).join('')||'No farmers registered yet.';
-document.getElementById('intakeFarmer').innerHTML=data.farmers.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
-}
-function viewFarmer(id){
-const f=data.farmers.find(x=>String(x.id)===String(id));if(!f)return;
-const rows=data.intakes.filter(x=>String(x.farmerId)===String(id)||x.farmer===f.name);
-const total=rows.reduce((s,x)=>s+Number(x.litres||0),0);
-const amount=rows.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('farmerProfile').classList.remove('hidden');
-document.getElementById('farmerProfile').innerHTML=`<h3>${esc(f.name)} - Farmer Profile</h3><p>${esc(f.phone||'')} · ${esc(f.location||'')}</p><div class="grid"><div class="stat">Total Milk<strong>${total.toFixed(1)} L</strong></div><div class="stat">Total Value<strong>${money(amount)}</strong></div><div class="stat">Deliveries<strong>${rows.length}</strong></div></div><h3>Daily Milk History</h3><div class="scroll"><table><tr><th>Date</th><th>Litres</th><th>Rate</th><th>Amount</th></tr>${rows.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<tr><td>${esc(x.date)}</td><td>${Number(x.litres||0)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
-}
-function addIntake(){
-const farmer=data.farmers.find(f=>String(f.id)===document.getElementById('intakeFarmer').value);
-const litres=Number(document.getElementById('litres').value),rate=Number(document.getElementById('rate').value);
-if(!farmer)return alert('Register or select a farmer first.');
-if(!litres||litres<0||rate<0)return alert('Enter valid litres and rate.');
-data.intakes.push({id:Date.now(),farmerId:farmer.id,farmer:farmer.name,date:document.getElementById('intakeDate').value||today(),litres,rate,quality:document.getElementById('quality').value,amount:litres*rate});
-save();document.getElementById('litres').value='';refresh();alert('Milk intake saved.');
-}
-function renderIntakes(){
-const date=document.getElementById('intakeFilter').value;
-const rows=data.intakes.filter(x=>!date||x.date===date);
-document.getElementById('intakeList').innerHTML=`<p><b>Total: ${rows.reduce((s,x)=>s+Number(x.litres||0),0).toFixed(1)} litres</b></p><div class="scroll"><table><tr><th>Date</th><th>Farmer</th><th>Litres</th><th>Amount</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.farmer)}</td><td>${Number(x.litres||0)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
-}
-function addSale(){
-const issued=Number(document.getElementById('issued').value),sold=Number(document.getElementById('sold').value),price=Number(document.getElementById('unitPrice').value);
-if(!Number.isInteger(issued)||!Number.isInteger(sold)||issued<0||sold<0||sold>issued||price<0||!document.getElementById('issued').value||!document.getElementById('sold').value)return alert('Check quantities and price. Sold quantity cannot exceed issued quantity.');
-data.sales.push({id:Date.now(),date:document.getElementById('salesDate').value||today(),salesperson:document.getElementById('salesperson').value,product:document.getElementById('product').value,issued,sold,unsold:issued-sold,price,amount:sold*price});
-save();document.getElementById('issued').value='';document.getElementById('sold').value='';refresh();alert('Sales record saved.');
-}
-function renderSales(){
-const date=document.getElementById('salesFilter').value;
-const rows=data.sales.filter(x=>!date||x.date===date);
-document.getElementById('salesList').innerHTML=`<div class="scroll"><table><tr><th>Date</th><th>Product</th><th>Issued</th><th>Sold</th><th>Balance</th><th>Price</th><th>Total</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.issued??x.qty??0}</td><td>${x.sold??x.qty??0}</td><td>${x.unsold??0}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div><p><b>Sales total: ${money(rows.reduce((s,x)=>s+Number(x.amount||0),0))}</b></p>`;
-}
-function isYoghurt(x){return String(x.product||'').toLowerCase().includes('yoghurt')||String(x.product||'').toLowerCase().includes('yogurt');}
-function renderReports(){
-const from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;
-const rows=data.sales.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
-const yogurt=rows.filter(isYoghurt),fresh=rows.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'));
-const sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('reportOutput').innerHTML=`<div class="grid"><div class="stat">Yoghurt Sales<strong>${money(sum(yogurt))}</strong></div><div class="stat">Fresh Milk Sales<strong>${money(sum(fresh))}</strong></div><div class="stat">Combined Sales<strong>${money(sum(rows))}</strong></div></div>`;
-const products=[...new Set(rows.map(x=>x.product||'Other'))];
-document.getElementById('productBreakdown').innerHTML=`<div class="scroll"><table><tr><th>Product</th><th>Issued</th><th>Sold</th><th>Unsold</th><th>Sales</th></tr>${products.map(p=>{const a=rows.filter(x=>(x.product||'Other')===p);return `<tr><td>${esc(p)}</td><td>${a.reduce((s,x)=>s+Number(x.issued??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.sold??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.unsold||0),0)}</td><td>${money(sum(a))}</td></tr>`}).join('')}</table></div>`;
-}
-function refresh(){
-document.getElementById('farmerCount').textContent=data.farmers.length;
-const t=today(),milk=data.intakes.filter(x=>x.date===t).reduce((s,x)=>s+Number(x.litres||0),0);
-const sales=data.sales.filter(x=>x.date===t),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('todayMilk').textContent=milk.toFixed(1)+' L';
-document.getElementById('yoghurtTotal').textContent=money(sum(sales.filter(isYoghurt)));
-document.getElementById('freshTotal').textContent=money(sum(sales.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'))));
-document.getElementById('allSales').textContent=money(sum(sales));
-document.getElementById('todaySummary').textContent=`${milk.toFixed(1)} litres received today. ${sales.length} sales records today.`;
-renderFarmers();renderIntakes();renderSales();renderReports();
-}
-['intakeDate','salesDate'].forEach(id=>document.getElementById(id).value=today());
-['intakeFilter','salesFilter','reportFrom','reportTo'].forEach(id=>document.getElementById(id).value=today());
-function downloadBackup(){
-const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Baraka-Dairy-Backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
-}
-function restoreBackup(){
-const file=document.getElementById('restoreFile').files[0];if(!file)return alert('Choose a backup file first.');
-const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x||!Array.isArray(x.farmers)||!Array.isArray(x.intakes)||!Array.isArray(x.sales))throw Error();if(!confirm('Replace current records with this backup?'))return;data={...data,...x};save();refresh();alert('Backup restored.');}catch(e){alert('This backup file is not valid.');}};reader.readAsText(file);
-}
-refresh();
-</script>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baraka Dairy Management</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#203329}
-header{background:#176b45;color:white;padding:20px 15px}header h2{margin:0}header p{margin:5px 0 0}
-nav{display:flex;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:2}
-nav button{border:0;background:white;padding:14px 12px;white-space:nowrap;color:#176b45;font-weight:bold}
-nav button.active{background:#176b45;color:white}
-main{padding:14px;max-width:900px;margin:auto}.panel{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-h3{color:#176b45;margin-top:0}label{display:block;font-size:14px;font-weight:bold;margin:10px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #ccd8d0;border-radius:7px;font-size:16px;background:white}
-button.action{background:#176b45;color:white;border:0;padding:12px 16px;border-radius:7px;font-weight:bold;margin-top:12px}
-button.secondary{background:#e6f1ea;color:#176b45;border:0;padding:10px;border-radius:7px;margin:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.stat{background:#eaf4ed;padding:15px;border-radius:9px}.stat strong{display:block;font-size:22px;color:#176b45;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-th,td{text-align:left;padding:9px;border-bottom:1px solid #e4eae5}
-th{background:#edf5ef} .scroll{overflow-x:auto}
-.item{padding:12px;border-bottom:1px solid #e3e9e4}
-.item button{float:right;margin:0}
-.small{font-size:13px;color:#607067}.hidden{display:none}
-</style>
-</head>
-<body>
-<header>
-<h2>BARAKA DAIRY LLC</h2>
-<p>Dairy Management System | Kenya | KES</p>
-</header>
-<nav id="nav">
-<button class="active" onclick="show('dashboard',this)">Dashboard</button>
-<button onclick="show('farmers',this)">Farmers</button>
-<button onclick="show('intake',this)">Milk Intake</button>
-<button onclick="show('sales',this)">Sales</button>
-<button onclick="show('reports',this)">Reports</button>
-<button onclick="show('backup',this)">Backup</button>
-</nav>
-<main>
-
-<section id="dashboard">
-<div class="panel"><h3>Business Overview</h3><div class="grid">
-<div class="stat">Farmers<strong id="farmerCount">0</strong></div>
-<div class="stat">Today's Milk<strong id="todayMilk">0 L</strong></div>
-<div class="stat">Yoghurt Sales<strong id="yoghurtTotal">KES 0</strong></div>
-<div class="stat">Fresh Milk Sales<strong id="freshTotal">KES 0</strong></div>
-<div class="stat">Total Sales<strong id="allSales">KES 0</strong></div>
-</div></div>
-<div class="panel"><h3>Today's Activity</h3><div id="todaySummary"></div></div>
-</section>
-
-<section id="farmers" class="hidden">
-<div class="panel"><h3>Register Farmer</h3>
-<label>Farmer Name</label><input id="farmerName" placeholder="Full name">
-<label>Phone Number</label><input id="farmerPhone" placeholder="Phone number">
-<label>Location</label><input id="farmerLocation" placeholder="Village / area">
-<button class="action" onclick="addFarmer()">Save Farmer</button>
-</div>
-<div class="panel"><h3>All Farmers</h3><input id="farmerSearch" placeholder="Search farmer..." oninput="renderFarmers()">
-<div id="farmerList"></div></div>
-<div class="panel hidden" id="farmerProfile"></div>
-</section>
-
-<section id="intake" class="hidden">
-<div class="panel"><h3>Record Milk Intake</h3>
-<label>Farmer</label><select id="intakeFarmer"></select>
-<label>Date</label><input type="date" id="intakeDate">
-<label>Milk Quantity (Litres)</label><input type="number" id="litres" min="0" step="0.1">
-<label>Price per Litre (KES)</label><input type="number" id="rate" min="0" step="0.01" value="50">
-<label>Quality / Notes</label><input id="quality" placeholder="Optional">
-<button class="action" onclick="addIntake()">Save Milk Intake</button>
-</div>
-<div class="panel"><h3>Milk Intake Records</h3>
-<label>Choose Date</label><input type="date" id="intakeFilter" onchange="renderIntakes()">
-<div id="intakeList"></div></div>
-</section>
-
-<section id="sales" class="hidden">
-<div class="panel"><h3>Record Product Sales</h3>
-<label>Sales Date</label><input type="date" id="salesDate">
-<label>Salesperson</label><input id="salesperson" placeholder="Salesperson name">
-<label>Product</label><select id="product">
-<optgroup label="Vanilla Yoghurt">
-<option>Vanilla Yoghurt 500ml</option><option>Vanilla Yoghurt 250ml</option><option>Vanilla Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Strawberry Yoghurt">
-<option>Strawberry Yoghurt 500ml</option><option>Strawberry Yoghurt 250ml</option><option>Strawberry Yoghurt 150ml</option>
-</optgroup>
-<optgroup label="Fresh Milk">
-<option>Fresh Milk 500ml</option><option>Fresh Milk 200ml</option>
-</optgroup>
-</select>
-<label>Quantity Issued to Salesperson</label><input type="number" id="issued" min="0" step="1">
-<label>Quantity Sold</label><input type="number" id="sold" min="0" step="1">
-<label>Selling Price per Unit (KES)</label><input type="number" id="unitPrice" min="0" step="0.01">
-<button class="action" onclick="addSale()">Save Sales Record</button>
-<p class="small">Unsold balance is calculated automatically: issued minus sold.</p>
-</div>
-<div class="panel"><h3>Sales Records</h3>
-<label>Filter by Date</label><input type="date" id="salesFilter" onchange="renderSales()">
-<div id="salesList"></div></div>
-</section>
-
-<section id="reports" class="hidden">
-<div class="panel"><h3>Sales Summary</h3>
-<label>From Date</label><input type="date" id="reportFrom">
-<label>To Date</label><input type="date" id="reportTo">
-<button class="action" onclick="renderReports()">Generate Report</button>
-<div id="reportOutput"></div></div>
-<div class="panel"><h3>Product Breakdown</h3><div id="productBreakdown"></div></div>
-</section>
-
-<section id="backup" class="hidden">
-<div class="panel"><h3>Backup Your Records</h3>
-<p>Download a copy of your records and keep it somewhere safe.</p>
-<button class="action" onclick="downloadBackup()">Download Backup</button>
-<hr>
-<h3>Restore Records</h3>
-<p class="small">Restoring replaces the current records with the backup file.</p>
-<input type="file" id="restoreFile" accept=".json,application/json">
-<button class="action" onclick="restoreBackup()">Restore Backup</button>
-</div>
-</section>
-</main>
-
-<script>
-const KEY='barakaData';
-let data={farmers:[],intakes:[],sales:[],expenses:[]};
-try{
-const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-if(saved&&typeof saved==='object')data={...data,...saved};
-}catch(e){alert('Existing records could not be read. Please use your backup.');}
-data.farmers=Array.isArray(data.farmers)?data.farmers:[];
-data.intakes=Array.isArray(data.intakes)?data.intakes:[];
-data.sales=Array.isArray(data.sales)?data.sales:[];
-data.expenses=Array.isArray(data.expenses)?data.expenses:[];
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function show(id,btn){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-refresh();
-}
-function addFarmer(){
-const name=document.getElementById('farmerName').value.trim();
-if(!name)return alert('Enter farmer name.');
-data.farmers.push({id:Date.now(),name,phone:document.getElementById('farmerPhone').value,location:document.getElementById('farmerLocation').value});
-save();['farmerName','farmerPhone','farmerLocation'].forEach(x=>document.getElementById(x).value='');refresh();alert('Farmer saved.');
-}
-function renderFarmers(){
-const q=(document.getElementById('farmerSearch').value||'').toLowerCase();
-const list=data.farmers.filter(f=>String(f.name||'').toLowerCase().includes(q));
-document.getElementById('farmerList').innerHTML=list.map(f=>`<div class="item"><button class="secondary" onclick="viewFarmer('${f.id}')">View Profile</button><b>${esc(f.name)}</b><br><span class="small">${esc(f.phone||'')} · ${esc(f.location||'')}</span><div style="clear:both"></div></div>`).join('')||'No farmers registered yet.';
-document.getElementById('intakeFarmer').innerHTML=data.farmers.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
-}
-function viewFarmer(id){
-const f=data.farmers.find(x=>String(x.id)===String(id));if(!f)return;
-const rows=data.intakes.filter(x=>String(x.farmerId)===String(id)||x.farmer===f.name);
-const total=rows.reduce((s,x)=>s+Number(x.litres||0),0);
-const amount=rows.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('farmerProfile').classList.remove('hidden');
-document.getElementById('farmerProfile').innerHTML=`<h3>${esc(f.name)} - Farmer Profile</h3><p>${esc(f.phone||'')} · ${esc(f.location||'')}</p><div class="grid"><div class="stat">Total Milk<strong>${total.toFixed(1)} L</strong></div><div class="stat">Total Value<strong>${money(amount)}</strong></div><div class="stat">Deliveries<strong>${rows.length}</strong></div></div><h3>Daily Milk History</h3><div class="scroll"><table><tr><th>Date</th><th>Litres</th><th>Rate</th><th>Amount</th></tr>${rows.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<tr><td>${esc(x.date)}</td><td>${Number(x.litres||0)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
-}
-function addIntake(){
-const farmer=data.farmers.find(f=>String(f.id)===document.getElementById('intakeFarmer').value);
-const litres=Number(document.getElementById('litres').value),rate=Number(document.getElementById('rate').value);
-if(!farmer)return alert('Register or select a farmer first.');
-if(!litres||litres<0||rate<0)return alert('Enter valid litres and rate.');
-data.intakes.push({id:Date.now(),farmerId:farmer.id,farmer:farmer.name,date:document.getElementById('intakeDate').value||today(),litres,rate,quality:document.getElementById('quality').value,amount:litres*rate});
-save();document.getElementById('litres').value='';refresh();alert('Milk intake saved.');
-}
-function renderIntakes(){
-const date=document.getElementById('intakeFilter').value;
-const rows=data.intakes.filter(x=>!date||x.date===date);
-document.getElementById('intakeList').innerHTML=`<p><b>Total: ${rows.reduce((s,x)=>s+Number(x.litres||0),0).toFixed(1)} litres</b></p><div class="scroll"><table><tr><th>Date</th><th>Farmer</th><th>Litres</th><th>Amount</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.farmer)}</td><td>${Number(x.litres||0)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div>`;
-}
-function addSale(){
-const issued=Number(document.getElementById('issued').value),sold=Number(document.getElementById('sold').value),price=Number(document.getElementById('unitPrice').value);
-if(!Number.isInteger(issued)||!Number.isInteger(sold)||issued<0||sold<0||sold>issued||price<0||!document.getElementById('issued').value||!document.getElementById('sold').value)return alert('Check quantities and price. Sold quantity cannot exceed issued quantity.');
-data.sales.push({id:Date.now(),date:document.getElementById('salesDate').value||today(),salesperson:document.getElementById('salesperson').value,product:document.getElementById('product').value,issued,sold,unsold:issued-sold,price,amount:sold*price});
-save();document.getElementById('issued').value='';document.getElementById('sold').value='';refresh();alert('Sales record saved.');
-}
-function renderSales(){
-const date=document.getElementById('salesFilter').value;
-const rows=data.sales.filter(x=>!date||x.date===date);
-document.getElementById('salesList').innerHTML=`<div class="scroll"><table><tr><th>Date</th><th>Product</th><th>Issued</th><th>Sold</th><th>Balance</th><th>Price</th><th>Total</th></tr>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.issued??x.qty??0}</td><td>${x.sold??x.qty??0}</td><td>${x.unsold??0}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></div><p><b>Sales total: ${money(rows.reduce((s,x)=>s+Number(x.amount||0),0))}</b></p>`;
-}
-function isYoghurt(x){return String(x.product||'').toLowerCase().includes('yoghurt')||String(x.product||'').toLowerCase().includes('yogurt');}
-function renderReports(){
-const from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;
-const rows=data.sales.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
-const yogurt=rows.filter(isYoghurt),fresh=rows.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'));
-const sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('reportOutput').innerHTML=`<div class="grid"><div class="stat">Yoghurt Sales<strong>${money(sum(yogurt))}</strong></div><div class="stat">Fresh Milk Sales<strong>${money(sum(fresh))}</strong></div><div class="stat">Combined Sales<strong>${money(sum(rows))}</strong></div></div>`;
-const products=[...new Set(rows.map(x=>x.product||'Other'))];
-document.getElementById('productBreakdown').innerHTML=`<div class="scroll"><table><tr><th>Product</th><th>Issued</th><th>Sold</th><th>Unsold</th><th>Sales</th></tr>${products.map(p=>{const a=rows.filter(x=>(x.product||'Other')===p);return `<tr><td>${esc(p)}</td><td>${a.reduce((s,x)=>s+Number(x.issued??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.sold??x.qty??0),0)}</td><td>${a.reduce((s,x)=>s+Number(x.unsold||0),0)}</td><td>${money(sum(a))}</td></tr>`}).join('')}</table></div>`;
-}
-function refresh(){
-document.getElementById('farmerCount').textContent=data.farmers.length;
-const t=today(),milk=data.intakes.filter(x=>x.date===t).reduce((s,x)=>s+Number(x.litres||0),0);
-const sales=data.sales.filter(x=>x.date===t),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
-document.getElementById('todayMilk').textContent=milk.toFixed(1)+' L';
-document.getElementById('yoghurtTotal').textContent=money(sum(sales.filter(isYoghurt)));
-document.getElementById('freshTotal').textContent=money(sum(sales.filter(x=>String(x.product||'').toLowerCase().includes('fresh milk'))));
-document.getElementById('allSales').textContent=money(sum(sales));
-document.getElementById('todaySummary').textContent=`${milk.toFixed(1)} litres received today. ${sales.length} sales records today.`;
-renderFarmers();renderIntakes();renderSales();renderReports();
-}
-['intakeDate','salesDate'].forEach(id=>document.getElementById(id).value=today());
-['intakeFilter','salesFilter','reportFrom','reportTo'].forEach(id=>document.getElementById(id).value=today());
-function downloadBackup(){
-const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Baraka-Dairy-Backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
-}
-function restoreBackup(){
-const file=document.getElementById('restoreFile').files[0];if(!file)return alert('Choose a backup file first.');
-const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x||!Array.isArray(x.farmers)||!Array.isArray(x.intakes)||!Array.isArray(x.sales))throw Error();if(!confirm('Replace current records with this backup?'))return;data={...data,...x};save();refresh();alert('Backup restored.');}catch(e){alert('This backup file is not valid.');}};reader.readAsText(file);
-}
-refresh();
-</script>
-</body>
-</html>
-
-</body>
-</html>
-
 </html>
