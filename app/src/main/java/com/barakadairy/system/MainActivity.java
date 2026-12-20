@@ -1,3 +1,4 @@
+
 package com.barakadairy.system;
 
 import android.app.Activity;
@@ -21,6 +22,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
 
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
