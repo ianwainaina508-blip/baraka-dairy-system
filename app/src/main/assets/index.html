@@ -232,7 +232,7 @@ start();page("dashboard");
 $("app").classList.add("hidden");
 $("login").classList.remove("hidden");
 $("loginMsg").textContent="Profile check failed: "+e.message;
-});
+}});
 
 function monthMilk(m){return intakes.filter(x=>(x.date||"").startsWith(m)).reduce((a,x)=>a+Number(x.litres||0),0)}
 function fill(){
