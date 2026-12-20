@@ -185,7 +185,10 @@ window.onerror = function(message) {
 };
   </script>
 <script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{initializeFirestore,collection,doc,getDoc,getDocFromServer,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+ const firebaseConfig={ 
 apiKey:"AIzaSyCBMDslB8NPA04ViW4WqJqKy3ER3zObIo0",
 authDomain:"baraka-dairy-llc.firebaseapp.com",
 projectId:"baraka-dairy-llc",
